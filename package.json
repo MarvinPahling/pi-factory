@@ -1,0 +1,32 @@
+{
+	"name": "pi-factory",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"daemon": "node src/daemon/main.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "bun test ./test",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@earendil-works/chord": "1.6.0",
+		"@earendil-works/pi-ai": "1.6.0",
+		"@earendil-works/pi-codemode": "1.6.0",
+		"@earendil-works/pi-durable": "1.6.0",
+		"@earendil-works/pi-mcp": "1.6.0",
+		"fs-ext": "2.1.1",
+		"proper-lockfile": "4.1.2"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.4.8",
+		"@earendil-works/pi-coding-agent": "1.6.0",
+		"@earendil-works/pi-tui": "1.6.0",
+		"@types/fs-ext": "2.0.3",
+		"@types/node": "24.10.1",
+		"@types/proper-lockfile": "4.1.4",
+		"typescript": "5.9.3"
+	},
+	"trustedDependencies": [
+		"fs-ext"
+	]
+}

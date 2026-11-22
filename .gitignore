@@ -1,0 +1,10 @@
+**/.DS_Store
+node_modules/
+dist/
+coverage/
+**/.pi
+*.sqlite
+*.sqlite-*
+*.log
+.env
+.env.*

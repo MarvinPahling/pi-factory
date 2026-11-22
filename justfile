@@ -1,0 +1,4 @@
+check:
+    bun run typecheck
+    bun run test
+    bun run lint
