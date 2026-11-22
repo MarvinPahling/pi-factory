@@ -263,8 +263,9 @@ Start one narrowly scoped mission from that repository, naming its roadmap item,
 design constraints, expected checks and crash/reopen gate. Attach and steer while
 it runs; inspect the final status/report and isolated branch manually. Run checks
 and independent review before manually integrating anything. Use follow-up only
-for completed clean missions. Keep deferred merge, questions, Telegram, standalone
-TUI and advanced operations out of bootstrap tasks until explicitly selected.
+for completed clean missions. Keep deferred merge, the questionnaire TUI, standalone overview TUI and advanced
+operations out of bootstrap tasks until explicitly selected. Telegram is an early
+M7 bridge with incomplete lifecycle-event coverage.
 This is unrestricted coding execution, not a sandbox or an independently certified
 review/merge gate. Deterministic tests do not establish live provider readiness; the
 bounded manual smoke test is not a quota, long-running reliability or containment guarantee.

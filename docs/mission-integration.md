@@ -23,7 +23,7 @@ At admission, the engine snapshots `.missions.toml` from the mission's persisted
 
 - [ ] Extend informational config snapshot/reporting with protocol-safe presentation and crash/reopen coverage for all classifications and follow-ups (initial engine port implemented; no execution/enforcement).
 - [x] Port durable `ask_user`, answer/deadline handling, stable question IDs and first-wins signals into the existing engine; SIGKILL/reopen and fake-clock tests cover parked delivery and timeout assumptions.
-- [x] Extend the UUID socket protocol and Pi extension with question listing and answers; stale/aborted answers are rejected. The questionnaire TUI and Telegram surfaces remain open.
+- [x] Extend the UUID socket protocol and Pi extension with question listing and answers; stale/aborted answers are rejected. The questionnaire TUI remains open; Telegram has an early bridge described below.
 - [x] Adapt Telegram intake to deterministic UUID mutation IDs, the existing mission-start API, private-chat allowlisting, and the existing execution-safety gate (the bridge itself cannot acknowledge/clear it).
 - [ ] Port full Telegram lifecycle notifications. Initial daemon bridge supports pending questions and currently represented mission phases/reports only; no detailed role, crash, or quota events exist.
 - [x] Persist poll offsets and pre-send reservations in an engine-owned durable document; tests cover rejected content getters, temporary config, injected HTTP, concurrent answer race, and SIGKILL/reopen of offset/send state. Reservation is durable commit-backed, not tool `api.memo`, because the daemon notifier is not a durable tool task. The unavoidable ambiguous/lost-send window is documented in design.md.

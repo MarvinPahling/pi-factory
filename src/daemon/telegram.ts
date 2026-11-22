@@ -52,8 +52,9 @@ export async function readTelegramConfig(
 		if (
 			!info.isFile() ||
 			info.uid !== process.getuid?.() ||
-			(info.mode & 0o777) !== 0o600 ||
-			info.nlink !== 1
+			(info.mode & 0o7777) !== 0o600 ||
+			info.nlink !== 1 ||
+			info.size > 4096
 		)
 			throw new Error("Unsafe Telegram configuration");
 		let parsed: unknown;
