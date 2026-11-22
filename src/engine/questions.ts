@@ -184,6 +184,7 @@ export async function answerQuestion(
 	harness: Harness,
 	id: string,
 	answer: string,
+	allowFreeText = false,
 ) {
 	const question = (await harness.snapshot(QuestionsDoc, context))?.items.find(
 		(item) => item.id === id,
@@ -191,7 +192,8 @@ export async function answerQuestion(
 	if (!question) return "not_found" as const;
 	if (question.state === "answered") return "duplicate" as const;
 	if (question.state !== "pending") return "closed" as const;
-	if (!question.options.includes(answer)) return "invalid" as const;
+	if (!allowFreeText && !question.options.includes(answer))
+		return "invalid" as const;
 	const task = await harness.getTask(question.taskId as TaskId, context);
 	if (
 		!task ||

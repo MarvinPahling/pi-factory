@@ -60,7 +60,7 @@ test("question answer after SQLite reopen wakes the parked agent once; competing
 		});
 		const [first, second] = await Promise.all([
 			engine.answerQuestion(question.id, "b"),
-			engine.answerQuestion(question.id, "a"),
+			engine.answerTelegramQuestion(question.id, "custom answer"),
 		]);
 		expect(
 			[first, second].filter((status) => status === "delivered"),

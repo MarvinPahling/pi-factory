@@ -7,6 +7,7 @@ import {
 	type Question,
 } from "./questions.ts";
 import { createRoleTools, RolesDoc } from "./roles.ts";
+import { telegramState } from "./telegram-state.ts";
 
 export type {
 	Mission,
@@ -106,6 +107,17 @@ export interface Engine {
 		questionId: string,
 		answer: string,
 	): Promise<"delivered" | "duplicate" | "invalid" | "closed" | "not_found">;
+	answerTelegramQuestion(
+		questionId: string,
+		answer: string,
+	): Promise<"delivered" | "duplicate" | "invalid" | "closed" | "not_found">;
+	telegram: {
+		offset(): Promise<number>;
+		setOffset(offset: number): Promise<void>;
+		reserveSend(key: string): Promise<boolean>;
+		freeTextQuestion(): Promise<string | undefined>;
+		bindFreeTextQuestion(id?: string): Promise<void>;
+	};
 	start(options: {
 		model: { provider: string; modelId: string };
 	}): Promise<number>;
@@ -220,6 +232,7 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
 		if (!found) throw new Error(`Unknown conversation: ${id}`);
 		return found;
 	};
+	const durableTelegram = telegramState(harness);
 	const missions = await openMissions(
 		harness,
 		options.models,
@@ -237,6 +250,9 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
 			return listQuestions(harness, [id, ...(root?.children ?? [])]);
 		},
 		answerQuestion: (id, answer) => answerQuestion(harness, id, answer),
+		answerTelegramQuestion: (id, answer) =>
+			answerQuestion(harness, id, answer, true),
+		telegram: durableTelegram,
 		start: async ({ model }) =>
 			(
 				await harness.createConversation(
