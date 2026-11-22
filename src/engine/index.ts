@@ -138,6 +138,8 @@ export interface Engine {
 		value: JsonValue,
 	): Promise<"delivered" | "duplicate" | "invalid" | "closed" | "not_found">;
 	abort(conversationId: number): Promise<void>;
+	/** Point-in-time committed durable task states for diagnostics and tests. */
+	inspectTasks(): Promise<Array<{ id: number; kind: string; status: string }>>;
 	close(): Promise<void>;
 }
 
@@ -327,6 +329,14 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
 		signal: (id, key, value) =>
 			harness.signal(checkedId(id) as TaskId, inputSignal, key, value, context),
 		abort: async (id) => (await conversation(id)).abort(context),
+		inspectTasks: async () => {
+			const inspected = await harness.inspect(context);
+			return inspected.tasks.map((task) => ({
+				id: task.record.id,
+				kind: task.record.kind,
+				status: task.state.kind,
+			}));
+		},
 		close: async () => {
 			missions.stop();
 			await harness.close(context);

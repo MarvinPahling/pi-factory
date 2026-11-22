@@ -37,7 +37,10 @@ if (mode === "first") {
 	});
 	for (let i = 0; i < 500; i++) {
 		const [question] = await engine.questions(id);
-		if (question) {
+		const sleeping = (await engine.inspectTasks()).some(
+			(task) => task.id === question?.taskId && task.status === "sleeping",
+		);
+		if (question && sleeping) {
 			process.send({
 				type: "parked",
 				conversationId: id,
