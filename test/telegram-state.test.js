@@ -15,6 +15,10 @@ test("durable Telegram offset and send reservation survive reopen; concurrent re
 	});
 	try {
 		await engine.telegram.setOffset(42);
+		await engine.telegram.bindFreeTextQuestion("q-1");
+		expect(await engine.telegram.freeTextQuestion()).toBe("q-1");
+		await engine.telegram.bindFreeTextQuestion(undefined);
+		expect(await engine.telegram.freeTextQuestion()).toBeUndefined();
 		const [first, second] = await Promise.all([
 			engine.telegram.reserveSend("notice-1"),
 			engine.telegram.reserveSend("notice-1"),
