@@ -73,7 +73,7 @@ Finish each milestone's exit gate before calling it done. Each milestone ends wi
 
 ### M6 — Questions
 
-- [x] `ask_user` parks durably on an answer signal or deadline; timeout uses and persists the recommended choice, included in the mission report. Socket questions/answers and Pi `/mission questions|answer` are supported; a SQLite close/reopen test proves one first-wins answer reaches the parked agent.
+- [x] `ask_user` parks durably on an answer signal or deadline; timeout uses and persists the recommended choice, included in the mission report. Socket questions/answers and Pi `/mission questions|answer` are supported; a SIGKILL/reopen test proves one first-wins answer reaches the parked agent.
 - [ ] Port the ask-user-question questionnaire UI into the TUI with a `Theme`/`DynamicBorder`/`getMarkdownTheme` shim; keep the MIT notice. The standalone TUI remains deferred.
 
 **Exit gate:** a question answered after a daemon restart reaches the parked agent exactly once.
