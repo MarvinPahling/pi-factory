@@ -94,13 +94,29 @@ test("injected Telegram poll authenticates before reading content and advances d
 		started = resolve;
 	});
 	let deliveries = 0;
+	let freeTextBinding;
+	let processed;
+	const allProcessed = new Promise((resolve) => {
+		processed = resolve;
+	});
+	const question = {
+		id: "q-23",
+		question: "Choose?",
+		options: ["Yes", "No"],
+		state: "pending",
+	};
 	const engine = {
 		telegram: {
 			offset: async () => 0,
-			setOffset: async (n) => calls.push(["offset", n]),
+			setOffset: async (n) => {
+				calls.push(["offset", n]);
+				if (n === 11) processed();
+			},
 			reserveSend: async () => true,
-			freeTextQuestion: async () => undefined,
-			bindFreeTextQuestion: async () => {},
+			freeTextQuestion: async () => freeTextBinding,
+			bindFreeTextQuestion: async (id) => {
+				freeTextBinding = id;
+			},
 		},
 		missions: {
 			start: async (request) => {
@@ -109,14 +125,24 @@ test("injected Telegram poll authenticates before reading content and advances d
 				started();
 				return "mission-1";
 			},
-			list: async () => [],
+			list: async () => [
+				{ id: "mission-1", conversationId: 1, phase: "run", report: "" },
+			],
 		},
-		questions: async () => [],
-		answerQuestion: async () => "delivered",
-		answerTelegramQuestion: async () => "delivered",
+		questions: async () => [question],
+		answerQuestion: async (id, answer) => {
+			calls.push(["option", id, answer]);
+			return "delivered";
+		},
+		answerTelegramQuestion: async (id, answer) => {
+			calls.push(["free-answer", id, answer]);
+			return "delivered";
+		},
 	};
 	let fetchCount = 0;
-	const fetcher = async (_url, init) => {
+	const fetcher = async (url, init) => {
+		if (!String(url).endsWith("/getUpdates"))
+			return { ok: true, json: async () => ({ ok: true, result: true }) };
 		if (fetchCount === 0) {
 			fetchCount++;
 			throw new Error("injected network failure");
@@ -138,11 +164,38 @@ test("injected Telegram poll authenticates before reading content and advances d
 				text: "/mission /tmp/repo\nBuild it",
 			},
 		};
+		const option = {
+			update_id: 8,
+			callback_query: {
+				id: "cb-1",
+				from: { id: 10 },
+				message: { chat: { type: "private", id: 10 } },
+				data: "q-23:1",
+			},
+		};
+		const free = {
+			update_id: 9,
+			callback_query: {
+				id: "cb-2",
+				from: { id: 10 },
+				message: { chat: { type: "private", id: 10 } },
+				data: "free:q-23",
+			},
+		};
+		const freeText = {
+			update_id: 10,
+			message: {
+				from: { id: 10 },
+				chat: { type: "private", id: 10 },
+				text: "my own answer",
+			},
+		};
 		return {
 			ok: true,
 			json: async () => ({
 				ok: true,
-				result: pollNumber === 1 ? [rejected, accepted] : [],
+				result:
+					pollNumber === 1 ? [rejected, accepted, option, free, freeText] : [],
 			}),
 		};
 	};
@@ -166,7 +219,7 @@ test("injected Telegram poll authenticates before reading content and advances d
 				setTimeout(() => reject(new Error("poll timed out")), 3000),
 			),
 		]);
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await allProcessed;
 		await bridge.close();
 		expect(deliveries).toBe(1);
 		expect(calls.find((call) => call[0] === "start")[1]).toMatchObject({
@@ -174,7 +227,9 @@ test("injected Telegram poll authenticates before reading content and advances d
 			repo: "/tmp/repo",
 			prompt: "Build it",
 		});
-		expect(calls).toContainEqual(["offset", 8]);
+		expect(calls).toContainEqual(["offset", 11]);
+		expect(calls).toContainEqual(["option", "q-23", "No"]);
+		expect(calls).toContainEqual(["free-answer", "q-23", "my own answer"]);
 	} finally {
 		await bridge?.close();
 		await rm(directory, { recursive: true, force: true });
