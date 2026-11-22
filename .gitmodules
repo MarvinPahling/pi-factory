@@ -1,0 +1,12 @@
+[submodule "extention"]
+	path = extention
+	url = ../pi-factory-extention.git
+[submodule "tui"]
+	path = tui
+	url = ../pi-factory-tui.git
+[submodule "brew-formular-deamon"]
+	path = brew-formular-deamon
+	url = ../pi-factory-daemon-brew-formular.git
+[submodule "brew-formular-tui"]
+	path = brew-formular-tui
+	url = ../pi-factory-tui-brew-formular.git
