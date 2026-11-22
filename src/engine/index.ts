@@ -1,6 +1,12 @@
 export { selectRoleModels } from "./roles.ts";
 
-import { createRoleTools } from "./roles.ts";
+import {
+	answerQuestion,
+	createAskUserTool,
+	listQuestions,
+	type Question,
+} from "./questions.ts";
+import { createRoleTools, RolesDoc } from "./roles.ts";
 
 export type {
 	Mission,
@@ -95,6 +101,11 @@ export interface EngineResult {
 }
 export interface Engine {
 	readonly missions: Missions;
+	questions(conversationId: number): Promise<Question[]>;
+	answerQuestion(
+		questionId: string,
+		answer: string,
+	): Promise<"delivered" | "duplicate" | "invalid" | "closed" | "not_found">;
 	start(options: {
 		model: { provider: string; modelId: string };
 	}): Promise<number>;
@@ -134,7 +145,11 @@ function checkedId(value: number) {
 export async function openEngine(options: EngineOptions): Promise<Engine> {
 	const registry = createRegistry();
 	registry.install(CodingTools);
+	const askUserTool = createAskUserTool();
 	registry.install(createRoleTools(options.missions?.reviewerAvailable));
+	registry.install(
+		defineExtension({ name: "missiond.questions", tools: [askUserTool] }),
+	);
 	registry.install(
 		defineExtension({
 			name: "missiond.tools",
@@ -213,6 +228,15 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
 	harness.resume();
 	return {
 		missions: missions.api,
+		questions: async (id) => {
+			const root = await harness.snapshot(
+				RolesDoc,
+				checkedId(id) as ConversationId,
+				context,
+			);
+			return listQuestions(harness, [id, ...(root?.children ?? [])]);
+		},
+		answerQuestion: (id, answer) => answerQuestion(harness, id, answer),
 		start: async ({ model }) =>
 			(
 				await harness.createConversation(

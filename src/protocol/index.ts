@@ -10,8 +10,12 @@ export type Request = {
 		| "unwatch"
 		| "steer"
 		| "followUp"
-		| "abort";
+		| "abort"
+		| "questions"
+		| "answer";
 	missionId?: string;
+	questionId?: string;
+	answer?: string;
 	requestId?: string;
 	repo?: string;
 	prompt?: string;
@@ -48,6 +52,8 @@ export function parseRequest(value: unknown): Request {
 		steer: ["missionId", "requestId", "content"],
 		followUp: ["missionId", "requestId", "content"],
 		abort: ["missionId", "requestId"],
+		questions: ["missionId"],
+		answer: ["questionId", "answer"],
 	};
 	const allowed = fields[v.op];
 	if (
@@ -62,9 +68,11 @@ export function parseRequest(value: unknown): Request {
 				key,
 				key === "content" || key === "prompt"
 					? 32768
-					: key === "repo"
+					: key === "answer"
 						? 4096
-						: 128,
+						: key === "repo"
+							? 4096
+							: 128,
 			)
 		)
 			throw new Error("Invalid request");

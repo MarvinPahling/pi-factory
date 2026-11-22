@@ -22,8 +22,8 @@ At admission, the engine snapshots `.missions.toml` from the mission's persisted
 ## Remaining integration
 
 - [ ] Extend informational config snapshot/reporting with protocol-safe presentation and crash/reopen coverage for all classifications and follow-ups (initial engine port implemented; no execution/enforcement).
-- [ ] Port durable questions and atomic answer/deadline handling into the existing engine.
-- [ ] Extend the UUID socket protocol and existing clients with question/answer support.
+- [x] Port durable `ask_user`, answer/deadline handling, stable question IDs and first-wins signals into the existing engine; reopen and fake-clock tests cover parked delivery and timeout assumptions.
+- [x] Extend the UUID socket protocol and Pi extension with question listing and answers; stale/aborted answers are rejected. The questionnaire TUI and Telegram surfaces remain open.
 - [ ] Adapt Telegram intake to the existing mutation IDs, authorization and lifecycle safety gate.
 - [ ] Port Telegram send intents, offsets and notifications with rejected-sender and recovery tests.
 - [ ] Evaluate scheduler changes against the existing FIFO, abort, follow-up and execution-safety tests; do not replace them wholesale.

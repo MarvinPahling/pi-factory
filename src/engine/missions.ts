@@ -16,6 +16,11 @@ import {
 } from "@earendil-works/pi-durable";
 import { type MissionConfig, parseMissionConfig } from "./checks.ts";
 import {
+	appendQuestionAssumptions,
+	createAskUserTool,
+	listQuestions,
+} from "./questions.ts";
+import {
 	type RoleModels,
 	RolesDoc,
 	RoleTools,
@@ -267,7 +272,7 @@ export async function openMissions(
 				});
 				await configure(tx, created.id, {
 					model: m.roleModels?.orchestrator ?? m.model,
-					tools: [...(RoleTools.tools ?? [])],
+					tools: [...(RoleTools.tools ?? []), createAskUserTool()],
 					cwd: m.worktree,
 					instructions:
 						instructions.join("\n\n") +
@@ -330,13 +335,25 @@ export async function openMissions(
 				context,
 			);
 			const message = entry?.model?.[0];
-			const report =
+			const reportText =
 				message?.role === "assistant"
 					? message.content
 							.filter((p) => p.type === "text")
 							.map((p) => p.text)
 							.join("")
 					: "";
+			const roles = await harness.snapshot(
+				RolesDoc,
+				m.conversationId as ConversationId,
+				context,
+			);
+			const report = appendQuestionAssumptions(
+				reportText,
+				await listQuestions(harness, [
+					m.conversationId as number,
+					...(roles?.children ?? []),
+				]),
+			);
 			const claimed = await harness.commit(async (tx) => {
 				const item = (await tx.doc(MissionsDoc)).items.find(
 					(item) => item.id === m.id,

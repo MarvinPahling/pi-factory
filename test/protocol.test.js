@@ -25,11 +25,12 @@ test("protocol validates every operation and rejects extra, unbounded and invali
 			prompt: "a",
 			model: { provider: "a", modelId: "b", secret: "bad" },
 		},
+		{ id: "1", op: "answer", questionId: "q-1", answer: "a".repeat(4097) },
 	])
 		expect(() => parseRequest(value)).toThrow();
 	for (const op of ["list", "unwatch"])
 		expect(parseRequest({ id: "1", op }).op).toBe(op);
-	for (const op of ["status", "watch"])
+	for (const op of ["status", "watch", "questions"])
 		expect(parseRequest({ id: "1", op, missionId: "mission" }).op).toBe(op);
 	expect(
 		parseRequest({ id: "a", op: "abort", missionId: "m", requestId: "abort" })
@@ -45,4 +46,8 @@ test("protocol validates every operation and rejects extra, unbounded and invali
 				content: "hello",
 			}).op,
 		).toBe(op);
+	expect(
+		parseRequest({ id: "1", op: "answer", questionId: "q-1", answer: "yes" })
+			.op,
+	).toBe("answer");
 });

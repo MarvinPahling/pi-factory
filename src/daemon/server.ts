@@ -248,6 +248,19 @@ export async function openDaemon(options: DaemonOptions) {
 						await watch?.stop();
 						watch = undefined;
 						result = null;
+					} else if (req.op === "answer") {
+						result = await ownedEngine.answerQuestion(
+							req.questionId ?? "",
+							req.answer ?? "",
+						);
+					} else if (req.op === "questions") {
+						const mission = (await ownedEngine.missions.list()).find(
+							(m) => m.id === req.missionId,
+						);
+						if (!mission) throw new Error("Unknown mission");
+						if (mission.conversationId === null)
+							throw new Error("Mission conversation not ready");
+						result = await ownedEngine.questions(mission.conversationId);
 					} else {
 						const mission = (await ownedEngine.missions.list()).find(
 							(m) => m.id === req.missionId,
