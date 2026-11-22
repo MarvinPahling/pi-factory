@@ -185,6 +185,7 @@ export async function answerQuestion(
 	id: string,
 	answer: string,
 	allowFreeText = false,
+	now: () => number = Date.now,
 ) {
 	const question = (await harness.snapshot(QuestionsDoc, context))?.items.find(
 		(item) => item.id === id,
@@ -194,6 +195,19 @@ export async function answerQuestion(
 	if (question.state !== "pending") return "closed" as const;
 	if (!allowFreeText && !question.options.includes(answer))
 		return "invalid" as const;
+	// Resolve the deadline against the durable question in the same transaction as
+	// answer admission. The request document may exist before its first sleep commits.
+	const accepted = await harness.commit(async (tx) => {
+		const item = (await tx.doc(QuestionsDoc)).items.find((q) => q.id === id);
+		if (!item || item.state !== "pending") return false;
+		if (now() >= item.deadline) {
+			item.state = "assumed";
+			item.answer = item.recommended;
+			return false;
+		}
+		return true;
+	}, context);
+	if (!accepted) return "closed" as const;
 	const task = await harness.getTask(question.taskId as TaskId, context);
 	if (
 		!task ||

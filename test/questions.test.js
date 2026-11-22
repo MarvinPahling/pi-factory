@@ -103,6 +103,44 @@ test("late answers to a question whose conversation was aborted are rejected", a
 	}
 });
 
+test("answer after deadline on reopen cannot beat the persisted recommendation", async () => {
+	let now = 1000;
+	const directory = await mkdtemp(
+		join(tmpdir(), "missiond-question-deadline-"),
+	);
+	const path = join(directory, "engine.sqlite");
+	const clock = {
+		now: () => now,
+		setTimer: () => () => {},
+	};
+	let engine = await openEngine({
+		storage: { kind: "sqlite", path },
+		models: models([ask(1000)]),
+		clock,
+	});
+	try {
+		const conversation = await engine.start({ model });
+		await engine.submit(conversation, { content: "Ask" });
+		await until(async () => (await engine.questions(conversation)).length > 0);
+		const question = (await engine.questions(conversation))[0];
+		await engine.close();
+		now = question.deadline;
+		engine = await openEngine({
+			storage: { kind: "sqlite", path },
+			models: models([]),
+			clock,
+		});
+		expect(await engine.answerQuestion(question.id, "b")).toBe("closed");
+		expect((await engine.questions(conversation))[0]).toMatchObject({
+			state: "assumed",
+			answer: "a",
+		});
+	} finally {
+		await engine.close();
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
 test("timeout assumptions are included in the mission report", () => {
 	expect(
 		appendQuestionAssumptions("Mission finished", [

@@ -141,6 +141,8 @@ test("injected Telegram poll authenticates before reading content and advances d
 	};
 	let fetchCount = 0;
 	const fetcher = async (url, init) => {
+		if (String(url).endsWith("/answerCallbackQuery"))
+			throw new Error("expired callback acknowledgment");
 		if (!String(url).endsWith("/getUpdates"))
 			return { ok: true, json: async () => ({ ok: true, result: true }) };
 		if (fetchCount === 0) {

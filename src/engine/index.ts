@@ -249,9 +249,22 @@ export async function openEngine(options: EngineOptions): Promise<Engine> {
 			);
 			return listQuestions(harness, [id, ...(root?.children ?? [])]);
 		},
-		answerQuestion: (id, answer) => answerQuestion(harness, id, answer),
+		answerQuestion: (id, answer) =>
+			answerQuestion(
+				harness,
+				id,
+				answer,
+				false,
+				clock ? () => clock.now() : Date.now,
+			),
 		answerTelegramQuestion: (id, answer) =>
-			answerQuestion(harness, id, answer, true),
+			answerQuestion(
+				harness,
+				id,
+				answer,
+				true,
+				clock ? () => clock.now() : Date.now,
+			),
 		telegram: durableTelegram,
 		start: async ({ model }) =>
 			(

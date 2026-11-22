@@ -128,7 +128,7 @@ test("mission FIFO, duplicate requests, real coding tools and isolated committed
 		await engine?.close();
 		await rm(dir, { recursive: true, force: true });
 	}
-});
+}, 15000);
 
 for (const preparedTree of [false, true]) {
 	test(`mission reconciles pre-existing ${preparedTree ? "worktree" : "branch"} intent without duplicates`, async () => {

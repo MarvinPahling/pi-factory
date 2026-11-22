@@ -209,14 +209,31 @@ export async function createTelegramBridge(options: TelegramBridgeOptions) {
 			if (typeof text !== "string") return;
 			const bound = await options.engine.telegram.freeTextQuestion();
 			if (bound && !text.startsWith("/")) {
-				const result = await options.engine.answerTelegramQuestion(bound, text);
+				let pending = false;
+				for (const mission of await options.engine.missions.list()) {
+					if (mission.conversationId === null) continue;
+					const q = (
+						await options.engine.questions(mission.conversationId)
+					).find((item) => item.id === bound);
+					if (q) {
+						pending = q.state === "pending";
+						break;
+					}
+				}
+				if (pending) {
+					const result = await options.engine.answerTelegramQuestion(
+						bound,
+						text,
+					);
+					await options.engine.telegram.bindFreeTextQuestion(undefined);
+					await sendOnce(
+						`answer:${id}`,
+						chatId,
+						result === "delivered" ? "Answer received." : `Answer ${result}.`,
+					);
+					return;
+				}
 				await options.engine.telegram.bindFreeTextQuestion(undefined);
-				await sendOnce(
-					`answer:${id}`,
-					chatId,
-					result === "delivered" ? "Answer received." : `Answer ${result}.`,
-				);
-				return;
 			}
 			const match = /^\/mission\s+([^\s]+)\s*\n([\s\S]+)$/u.exec(text);
 			if (!match || !isAbsolute(match[1] ?? "")) return;
@@ -249,11 +266,27 @@ export async function createTelegramBridge(options: TelegramBridgeOptions) {
 			return;
 		if (callbackData.startsWith("free:")) {
 			const questionId = callbackData.slice(5);
+			let pending = false;
+			for (const mission of await options.engine.missions.list()) {
+				if (mission.conversationId === null) continue;
+				const q = (await options.engine.questions(mission.conversationId)).find(
+					(item) => item.id === questionId,
+				);
+				if (q) {
+					pending = q.state === "pending";
+					break;
+				}
+			}
+			if (!pending) return;
 			await options.engine.telegram.bindFreeTextQuestion(questionId);
-			await api("answerCallbackQuery", {
-				callback_query_id: callbackId,
-				text: "Send your answer as a message.",
-			});
+			try {
+				await api("answerCallbackQuery", {
+					callback_query_id: callbackId,
+					text: "Send your answer as a message.",
+				});
+			} catch {
+				// Callback acknowledgments are advisory; the durable binding is handled.
+			}
 			await sendOnce(
 				`free-prompt:${questionId}`,
 				chatId,

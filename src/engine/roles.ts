@@ -15,6 +15,7 @@ import {
 	createReadTool,
 	createWriteTool,
 } from "@earendil-works/pi-durable/tools";
+import { createAskUserTool } from "./questions.ts";
 
 export type Role = "orchestrator" | "planner" | "worker" | "reviewer";
 export type RoleModel = { provider: string; modelId: string };
@@ -177,12 +178,13 @@ export function createRoleTools(reviewerAvailable?: () => Promise<boolean>) {
 								cwd: agent.cwd,
 								thinkingLevel: args.role === "worker" ? "max" : "high",
 								tools: readOnly
-									? [createReadTool()]
+									? [createReadTool(), createAskUserTool()]
 									: [
 											createReadTool(),
 											createWriteTool(),
 											createEditTool(),
 											createBashTool(),
+											createAskUserTool(),
 										],
 								instructions: `${d.instructions || agent.instructions || ""}\nYou are the ${args.role}. ${readOnly ? "Inspect only; do not mutate files." : "Implement and test the brief in this worktree."} Return concrete findings, checks and risks. Your task is the fresh input brief, not the orchestrator history.`,
 								compaction: { enabled: true, backgroundTokens: 32768 },
