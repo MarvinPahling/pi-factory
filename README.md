@@ -105,8 +105,29 @@ Install with `bun install` (including the trusted `fs-ext` native build), then r
 `fs-ext` **2.1.1** provides kernel-released advisory `flock` on macOS/Unix;
 installation needs Python and Xcode command-line build tools (`node-gyp`). It is
 pinned because a heartbeat lock cannot safely recover a suspended/crashed writer.
-No launchd service is installed yet. Stop with Ctrl-C or SIGTERM to the daemon PID;
-SIGKILL requires operator recovery, not automatic resume. Closing a client never closes the engine.
+Stop with Ctrl-C or SIGTERM to the daemon PID; SIGKILL requires operator recovery,
+not automatic resume. Closing a client never closes the engine.
+
+### Run as a Homebrew service
+
+The [daemon tap](https://github.com/MarvinPahling/pi-factory-daemon-brew-formular)
+installs `missiond` with a launchd user agent:
+
+```sh
+brew tap marvinpahling/pi-factory-daemon-brew-formular https://github.com/MarvinPahling/pi-factory-daemon-brew-formular
+brew install --HEAD pi-factory-daemon
+brew services start pi-factory-daemon    # start now and at every login
+brew services info pi-factory-daemon     # check that it is running
+brew services stop pi-factory-daemon     # stop (SIGTERM, clean close)
+```
+
+Logs go to `$(brew --prefix)/var/log/missiond.log`. The service uses the default
+`~/.missiond` data directory. launchd restarts the daemon only after a crash
+(exit on a signal). When startup requires an execution-safety inspection (after an
+unclean shutdown, or after any mission ran), the daemon exits and the service stays
+down. Run `brew services stop pi-factory-daemon`, do the inspection below, start
+`missiond --acknowledge-execution-safety` once by hand, stop it with Ctrl-C, then
+run `brew services start pi-factory-daemon` again.
 
 `MISSIOND_DATA_DIR` selects the managed directory (default `~/.missiond`). The
 socket is always `daemon.sock` inside it: arbitrary socket paths are unsupported.
@@ -216,7 +237,7 @@ A bounded manual Codex scratch mission and production daemon lifecycle checks pa
 - **Pi extension** ([`extention/`](https://github.com/MarvinPahling/pi-factory-extention)): `/mission` commands and attach inside Pi. Install and usage are in its README.
 - **Overview TUI** ([`tui/`](https://github.com/MarvinPahling/pi-factory-tui)): read-only Rust terminal overview, `pi-factory-tui`.
 
-Both connect to the daemon socket; neither spawns the daemon. Start `bun run daemon` in a separate terminal first.
+Both connect to the daemon socket; neither spawns the daemon. Start the daemon first with `brew services start pi-factory-daemon` or `bun run daemon` in a separate terminal.
 
 ### Building the remaining roadmap with this harness
 
