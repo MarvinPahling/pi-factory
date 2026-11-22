@@ -16,6 +16,7 @@ import {
 	parseRequest,
 	type Request,
 } from "../protocol/index.ts";
+import { createTelegramBridge } from "./telegram.ts";
 
 const flock = (fd: number) =>
 	new Promise<void>((resolve, reject) =>
@@ -87,6 +88,7 @@ export async function openDaemon(options: DaemonOptions) {
 		return true;
 	};
 	let engine: Engine | undefined;
+	let telegramBridge: { close(): Promise<void> } | undefined;
 	let bound = false;
 	const sockets = new Set<Socket>();
 	const server = createServer();
@@ -180,6 +182,11 @@ export async function openDaemon(options: DaemonOptions) {
 		)(database, beforeRun);
 		for (const name of [database, `${database}-wal`, `${database}-shm`])
 			if (await exists(name)) await chmod(name, 0o600);
+		try {
+			telegramBridge = await createTelegramBridge({ directory, engine });
+		} catch {
+			/* invalid Telegram setup disables only this bridge */
+		}
 		const ownedEngine = engine;
 		server.on("connection", (socket) => {
 			if (sockets.size >= 64) {
@@ -367,6 +374,7 @@ export async function openDaemon(options: DaemonOptions) {
 				if (closed) return;
 				closed = true;
 				for (const s of sockets) s.destroy();
+				await telegramBridge?.close();
 				await new Promise<void>((resolve, reject) =>
 					server.close((e) => (e ? reject(e) : resolve())),
 				);
@@ -378,6 +386,7 @@ export async function openDaemon(options: DaemonOptions) {
 		};
 	} catch (error) {
 		for (const s of sockets) s.destroy();
+		await telegramBridge?.close();
 		if (bound) await new Promise<void>((r) => server.close(() => r()));
 		await engine?.close();
 		await removeOwnedSocket();

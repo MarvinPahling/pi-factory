@@ -4,7 +4,7 @@ A durable daemon for long-running, autonomous coding missions, built on [Pi Dura
 
 Target product: give it a repository and a prompt. An orchestrator agent plans the work, worker agents implement it in an isolated git worktree, a reviewer checks it, and when the repository's declared checks pass and the review approves, the mission fast-forwards your local `main`. Missions survive crashes, reboots, laptop sleep and subscription quota windows. You watch, steer and answer questions from a terminal UI or from Telegram.
 
-**Status: bootstrap M4 role engine implemented.** Durable FIFO missions delegate planning, implementation and review to owned conversations in isolated worktrees, finish with commits and reports. Uncertain execution (including clean shutdown after a mission) requires operator inspection before later missions or restart. An independent Node daemon now exposes the mission engine over a private Unix socket; a bootstrap Pi extension provides command intake and attach. Bootstrap will use a Pi extension connecting to an independent daemon; auto-merge, standalone TUI, Telegram and advanced operations remain deferred. Run `bun install` and `just check`. See [`ROADMAP.md`](ROADMAP.md) and [`docs/design.md`](docs/design.md).
+**Status: bootstrap M4 role engine implemented; M7 Telegram bridge is an early, gated implementation.** Durable FIFO missions delegate planning, implementation and review to owned conversations in isolated worktrees, finish with commits and reports. Uncertain execution (including clean shutdown after a mission) requires operator inspection before later missions or restart. The independent Node daemon exposes the engine over a private Unix socket; the Pi extension provides command intake and attach. Telegram long polling, private-chat allowlisting, question answers and basic mission-phase notifications are implemented, but the M7 exit gate is not complete; detailed role milestones, crash/quota notifications and live-provider validation are unavailable. Auto-merge and standalone TUI remain deferred. Run `bun install` and `just check`. See [`ROADMAP.md`](ROADMAP.md) and [`docs/design.md`](docs/design.md).
 
 ## Repository layout
 
@@ -145,6 +145,23 @@ markers, empty legacy locks with storage, malformed markers and unclean shutdown
 require inspection before SQLite opens. Active sockets are never removed; only
 refused owned private sockets can be reclaimed. Do not open this daemon's SQLite
 file through a separate engine process.
+
+### Telegram bridge (optional)
+
+Set `allowedUserId` to the numeric Telegram account ID in `~/.missiond/telegram.json`:
+
+```json
+{"allowedUserId": 123456789}
+```
+
+The file must be a regular file owned by the current user with exact mode `0600`; the bridge refuses unsafe or malformed configuration but does not prevent the daemon/socket from running. Store the bot token in the macOS Keychain for the current username (never in this file):
+
+```sh
+security add-generic-password -U -s missiond-telegram-token -a "$(whoami)" -w
+chmod 600 ~/.missiond/telegram.json
+```
+
+The bot uses outbound long polling only. In a private chat, send `/mission /absolute/repo/path` followed by a newline and the prompt. Question option buttons and “Type something” use the same first-wins question resolver as socket clients. Each outbound notification is reserved durably before sending and is not retried after a crash; Telegram provides no remote idempotency key, so delivery may be lost in the reserve/send crash window. Basic available mission phases and questions are notified; role milestones, crash and quota notifications are not yet implemented. To explicitly send a test notification to the configured allowlisted account, run `node src/daemon/telegram-test.ts --send`. That command uses real credentials/network; automated tests inject HTTP and never contact Telegram.
 
 ### Operator execution-safety inspection
 

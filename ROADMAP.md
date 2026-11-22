@@ -80,10 +80,12 @@ Finish each milestone's exit gate before calling it done. Each milestone ends wi
 
 ### M7 — Telegram
 
-- [ ] Long-polling bridge in the daemon; user-ID allowlist; token from Keychain.
-- [ ] Intake, inline-button answers, free-text answers, notifications listed in design Q28.
+- [x] Optional in-process long-poll bridge; strict current-user/mode-0600 numeric allowlist; token lookup from the macOS Keychain.
+- [x] `/mission <repo>\\n<prompt>` uses deterministic UUID admission IDs; question option buttons and Type-something answers use the shared first-wins resolver.
+- [x] Durable poll offsets and at-most-once send reservations; injected HTTP and SIGKILL/reopen tests.
+- [ ] Complete Q28 lifecycle event coverage (plan/worker/review, crashes and quota sleeps are not exposed by this bootstrap engine); document the unavoidable lost-send crash window.
 
-**Exit gate:** tests prove updates from any other user ID are ignored before parsing their content; a TUI answer and a Telegram answer to the same question cannot both apply.
+**Exit gate (open):** rejected-sender tests, crash/reopen bridge state and cross-surface race tests pass, but the full Q28 notifications gate and end-to-end daemon lifecycle/restart bridge test have not passed. Telegram acknowledgments do not clear the daemon's execution-uncertain safety barrier.
 
 ### M8 — Budgets, quota, queue
 
