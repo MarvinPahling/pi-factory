@@ -4,6 +4,8 @@
 
 missiond is a durable daemon that runs long coding missions autonomously on the Mac, built on `@earendil-works/pi-durable`. Product decisions are fixed in [`docs/design.md`](docs/design.md): read it before any change that touches mission behavior, models, tools, merging, budgets or the Telegram bridge, and change it first when a decision changes. [`ROADMAP.md`](ROADMAP.md) sequences the work; pick the next unchecked item of the earliest open milestone unless told otherwise.
 
+Missions: load the `missions` skill before you start, brief, steer, follow up, abort or review a mission, answer a mission question, or restart a daemon that refuses to start.
+
 ## Current repository
 
 pi-factory is a mother repository with git submodules. Clone with `git clone --recurse-submodules`, or run `git submodule update --init` after cloning.

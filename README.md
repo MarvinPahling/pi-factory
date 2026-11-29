@@ -49,6 +49,15 @@ Or send the same as a Telegram message to your bot. Only your Telegram user ID i
 
 macOS, Node 26+, bun, git, a ChatGPT/Codex subscription (pi-ai `openai-codex` OAuth). Optional: Claude subscription for the Opus reviewer, a Telegram bot token, the `radius` MCP server for web search.
 
+## Agent skill
+
+The [`missions`](skills/missions/SKILL.md) skill teaches coding agents to brief, run, steer and review missions. Install it with [`skills`](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add MarvinPahling/pi-factory --skill missions        # current project
+npx skills add MarvinPahling/pi-factory --skill missions -g     # all projects
+```
+
 ## Engine API (M1)
 
 `src/engine/index.ts` exports `openEngine({ models, storage?, clock?, tools? })`.
