@@ -6,6 +6,18 @@ Build a durable daemon that runs long coding missions autonomously on the Mac: i
 
 Current state: M1 conversation engine, M2 durable mission engine and bootstrap M4 owned role topology implemented; independent Node socket daemon implemented; bootstrap Pi extension client implemented. Tests include real Node SIGKILL/SQLite reopen after a coding write, duplicate mission starts, isolated commits/reports and dirty-user-checkout preservation. Daemon unclean-shutdown recovery is fail-closed: operator inspection and explicit one-shot acknowledgment are required before engine open; clean restarts resume normally. Deterministic direct-engine crash tests do not prove containment of unrestricted shell descendants. Unchecked items are plans, not claims. Product decisions and bootstrap scope live in [`docs/design.md`](docs/design.md); this file only sequences them.
 
+## Native GUI track (explicitly requested alongside the daemon milestones)
+
+The [accepted Tauri architecture](docs/design.md#native-gui-accepted-architecture) adds a client, not a replacement engine.
+
+- [x] Scaffold the separate `gui/` submodule with React/TypeScript/Vite/TanStack Query/Tailwind/shadcn Base UI, a Tauri Rust overview command and client/gateway workspace dependencies.
+- [ ] Implement local Rust Unix socket transport and prepared mission views, preserving stable request IDs and reconnect semantics.
+- [ ] Implement the opt-in, loopback-only Axum HTTP/SSE adapter with private-overlay HTTPS, browser protections and real-daemon integration tests.
+- [ ] Add saved connection profiles, mission workflows, foreground synchronization and stale-state handling.
+- [ ] Generate/sign/build iOS with full Xcode; pass macOS and iOS native smoke gates and arrange distribution.
+
+**Scaffold exit gate (passed):** frontend typecheck/lint, 7 frontend tests, production build, 5 Rust tests, formatting/Clippy and an unsigned debug macOS application bundle pass. The native executable launches; browser preview/refresh and a 390px layout were checked. Native UI interaction is not verified. iOS initialization stopped at missing CocoaPods, and full Xcode is unavailable. iOS and live mission controls have separate gates; do not infer their readiness from a scaffold build.
+
 ## Milestone sequence
 
 Finish each milestone's exit gate before calling it done. Each milestone ends with a crash test: kill the daemon at a chosen point, restart it, and show the work continues correctly.

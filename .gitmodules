@@ -10,3 +10,6 @@
 [submodule "brew-formular-tui"]
 	path = brew-formular-tui
 	url = ../pi-factory-tui-brew-formular.git
+[submodule "gui"]
+	path = gui
+	url = ../pi-factory-gui.git

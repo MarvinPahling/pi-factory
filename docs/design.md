@@ -36,6 +36,20 @@ The implementation from mission commit `86256f2` was developed against the origi
 | Q32 | **TUI v1:** mission list with status, budget use and phase; attach to any conversation transcript with late join; steer, abort and queue follow-ups; answer questions. An answer in Telegram resolves the same question in the TUI. |
 | Q34 | **Transport:** the daemon serves a Unix socket. Clients receive `viewState` plus `watch()` commit operations and send submissions and signals. The Telegram bridge runs inside the daemon process. |
 
+## Native GUI (accepted architecture)
+
+The additional GUI uses Tauri 2 on macOS and iOS. It does not replace the Node/pi-durable engine or the existing clients. The frontend uses React, TypeScript, Vite, TanStack Query, Tailwind CSS and shadcn/ui with Base UI primitives. React owns rendering and form state. TanStack Query is a presentation cache over Tauri commands/events, not a second network or retry controller.
+
+The Rust client owns connections, subscriptions, retries, reconciliation and prepared mission views, using Tokio, Serde and reqwest. missiond remains the sole authority for durable mission state and execution. Local macOS connections use the existing Unix socket protocol. Remote and iOS connections use HTTP commands plus SSE through a headless Axum gateway on the daemon host; the gateway adapts the existing protocol and stable request IDs rather than importing engine internals. It runs independently of the desktop app.
+
+The remote gateway is opt-in and loopback-only behind a private-overlay HTTPS proxy. Network reachability grants full mission control; no separate application login is planned. Do not expose it publicly. Reject unexpected browser origins and protect state-changing requests against cross-site requests. Native client requests need an explicit non-browser access policy. Closing or suspending a GUI never stops missions or acknowledges an execution-safety barrier.
+
+The GUI controls one selected daemon at a time, with saved local/remote profiles. First-release scope is the daemon's existing mission list/status/transcript/start/steer/abort/follow-up/question-answering workflows. Mobile synchronization is foreground-only with resynchronization on resume; the existing Telegram bridge supplies its supported background notifications. Disconnected views are marked stale. Do not queue new offline commands; reconcile uncertain in-flight commands using their stable request IDs.
+
+`gui/` is a separate `pi-factory-gui` Git submodule. Its Rust workspace owns the Tauri app, shared client core and headless gateway. Native apps are distributed separately; the gateway is intended to install alongside missiond. Verification includes Cargo tests, Vitest/React Testing Library, real-daemon integration tests and separate macOS/iOS native smoke gates. Browser-only tests do not prove native integration.
+
+Initial scaffolding supplies dependencies and a simple Rust-backed screen only. Live daemon transports, gateway service, profile persistence, mission controls, native distribution and iOS builds remain subsequent work; scaffolding must not present simulated mission data as live.
+
 ## Agents
 
 | # | Decision |

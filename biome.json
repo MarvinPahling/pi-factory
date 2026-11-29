@@ -10,6 +10,7 @@
 			"**",
 			"!extention",
 			"!tui",
+			"!gui",
 			"!brew-formular-deamon",
 			"!brew-formular-tui"
 		]

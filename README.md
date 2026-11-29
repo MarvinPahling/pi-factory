@@ -15,8 +15,13 @@ pi-factory is a mother repository with git submodules. Clone with `git clone --r
 | `.` | pi-factory | Daemon (`missiond`), docs, cross-repo integration tests |
 | `extention/` | [pi-factory-extention](https://github.com/MarvinPahling/pi-factory-extention) | Pi extension client |
 | `tui/` | [pi-factory-tui](https://github.com/MarvinPahling/pi-factory-tui) | Read-only overview TUI (Rust) |
+| `gui/` | [pi-factory-gui](https://github.com/MarvinPahling/pi-factory-gui) | Tauri native GUI scaffold (React + Rust; macOS/iOS targets) |
 | `brew-formular-deamon/` | [pi-factory-daemon-brew-formular](https://github.com/MarvinPahling/pi-factory-daemon-brew-formular) | Homebrew tap for the daemon |
 | `brew-formular-tui/` | [pi-factory-tui-brew-formular](https://github.com/MarvinPahling/pi-factory-tui-brew-formular) | Homebrew tap for the TUI |
+
+## Native GUI scaffold
+
+Run `cd gui && bun install --frozen-lockfile && bun run tauri dev` for the Rust-backed overview screen. `bun run check` in `gui/` checks the independent frontend and Rust workspace. No daemon connection or mission controls are implemented yet; iOS generation/build requires full Xcode and CocoaPods. See [`gui/README.md`](gui/README.md) and the [accepted architecture](docs/design.md#native-gui-accepted-architecture).
 
 ## How it will work
 
